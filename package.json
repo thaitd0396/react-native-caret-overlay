@@ -1,6 +1,6 @@
 {
   "name": "react-native-caret-overlay",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Positions a React Native view at a TextInput's caret, natively, with no JS round trip",
   "homepage": "https://github.com/thaitd0396/react-native-caret-overlay",
   "repository": {

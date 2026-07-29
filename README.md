@@ -43,7 +43,7 @@ cannot add the native view manager to an existing binary.
 
 ```tsx
 import {useState} from 'react';
-import {StyleSheet, TextInput, View} from 'react-native';
+import {Platform, StyleSheet, TextInput, View} from 'react-native';
 import {CaretOverlayView} from 'react-native-caret-overlay';
 
 export function Composer() {
@@ -56,7 +56,8 @@ export function Composer() {
           value={text}
           onChangeText={setText}
           multiline
-          caretHidden
+          // Keep UIKit's caret geometry available for the iOS loupe.
+          caretHidden={Platform.OS !== 'ios'}
           style={styles.input}
         />
       </View>
@@ -71,6 +72,7 @@ export function Composer() {
 const styles = StyleSheet.create({
   field: {
     flex: 1,
+    backgroundColor: '#111',
   },
   input: {
     fontSize: 17,
@@ -81,6 +83,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
+    // On iOS this opaque layer masks the system caret without disabling the
+    // geometry UIKit needs for its multiline loupe.
+    backgroundColor: '#111',
   },
   glow: {
     width: 3,
@@ -100,17 +105,18 @@ The second child must start at the overlay's origin:
 {position: 'absolute', left: 0, top: 0}
 ```
 
-Native code applies a translation from that origin. Do not add another transform
-to the caret container, including a Reanimated transform, because it would
-compete with native positioning. Animation inside the caret container is safe.
+Native code moves a native-owned container from that origin. Transforms and
+animations inside the React caret child are safe.
 
 The custom caret's own height is used and vertically centered on the native text
-line. It may therefore be taller than the system caret.
+line. It may therefore be taller than the system caret. The caret child itself
+should be opaque on iOS; animate nested content rather than fading the mask.
 
 ## Caret visibility and selections
 
 The package positions the second child; it does not decide when that child
-should be visible. The caller should normally render it only when:
+should be visible. Keep the second child mounted so the native target remains
+stable, and hide it with opacity unless:
 
 - the input is focused; and
 - the selection is collapsed (`start === end`).
@@ -123,7 +129,7 @@ const [collapsed, setCollapsed] = useState(true);
   <View>
     <TextInput
       multiline
-      caretHidden
+      caretHidden={Platform.OS !== 'ios'}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onSelectionChange={event => {
@@ -133,16 +139,20 @@ const [collapsed, setCollapsed] = useState(true);
     />
   </View>
 
-  {focused && collapsed ? (
-    <View pointerEvents="none" style={styles.caret}>
-      <CustomCaret />
-    </View>
-  ) : null}
+  <View
+    pointerEvents="none"
+    style={[styles.caret, !(focused && collapsed) && {opacity: 0}]}>
+    <CustomCaret />
+  </View>
 </CaretOverlayView>
 ```
 
-When the overlay has fewer than two children, native positioning is skipped.
-This makes conditional caret rendering safe.
+On iOS, React Native implements `caretHidden` by returning `CGRectZero` from
+`caretRectForPosition:`. That also makes UIKit's multiline loupe magnify the
+wrong line. Leave the system caret enabled on iOS and have the custom caret
+include an opaque background-colored mask beneath its animated content. During
+long-press and selection gestures, the package hides the custom caret so the
+loupe contains only UIKit's caret.
 
 ## API
 
@@ -168,8 +178,11 @@ The wrapper finds the first `UITextView` inside its first child.
 - While the field is editing, a display link observes selection-only movement
   without replacing React Native's `UITextViewDelegate`.
 - `contentOffset` is observed for internal multiline scrolling.
-- `caretRectForPosition:` provides the rect used by UIKit's own caret.
+- The base `UITextView` implementation of `caretRectForPosition:` provides
+  geometry even when React Native has hidden its caret.
 - That rect is converted into the overlay's coordinate system.
+- A native-owned, non-interactive container avoids Fabric transform resets and
+  is hidden while UIKit's loupe or selection interaction is active.
 
 No delegate proxying, method swizzling, or private UIKit API is used.
 
@@ -205,8 +218,9 @@ already rendered, avoiding a second text-layout model.
 - Only multiline `TextInput` is supported. The iOS implementation tracks the
   `UITextView` backing a multiline React Native input.
 - The first text input found inside the first child is tracked.
-- The caret container cannot own a transform.
 - The caller owns focus and range-selection visibility.
+- For a correct iOS loupe, callers must not set `caretHidden` on iOS and should
+  mask the system caret beneath their custom caret.
 - A native rebuild is required when first installing the package.
 
 ## Development status
