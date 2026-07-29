@@ -144,23 +144,6 @@ const [collapsed, setCollapsed] = useState(true);
 When the overlay has fewer than two children, native positioning is skipped.
 This makes conditional caret rendering safe.
 
-## Over-the-air update fallback
-
-`isCaretOverlaySupported` reports whether the running binary contains the
-native `CaretOverlayView` manager:
-
-```tsx
-import {
-  CaretOverlayView,
-  isCaretOverlaySupported,
-} from 'react-native-caret-overlay';
-```
-
-It is `false` when new JavaScript is delivered to a binary built before this
-package was linked. In that case, render the application's previous JavaScript
-caret implementation instead. Do not render `CaretOverlayView` when support is
-false.
-
 ## API
 
 ### `CaretOverlayView`
@@ -170,11 +153,6 @@ A native view with standard React Native `ViewProps` and one additional prop:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | `true` | Stops native caret positioning without unmounting the children. |
-
-### `isCaretOverlaySupported`
-
-A boolean evaluated from the native view-manager registry. Use it to protect
-over-the-air updates and older app binaries.
 
 ### `CaretOverlayViewProps`
 
