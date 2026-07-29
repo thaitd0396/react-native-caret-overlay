@@ -1,0 +1,54 @@
+{
+  "name": "react-native-caret-overlay",
+  "version": "0.1.0",
+  "description": "Positions a React Native view at a TextInput's caret, natively, with no JS round trip",
+  "homepage": "https://github.com/thaitd0396/react-native-caret-overlay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thaitd0396/react-native-caret-overlay.git"
+  },
+  "bugs": {
+    "url": "https://github.com/thaitd0396/react-native-caret-overlay/issues"
+  },
+  "main": "./src/index.tsx",
+  "react-native": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "files": [
+    "src",
+    "android",
+    "ios",
+    "*.podspec",
+    "!android/build",
+    "!ios/build",
+    "!**/.*"
+  ],
+  "keywords": [
+    "react-native",
+    "ios",
+    "android",
+    "textinput",
+    "caret"
+  ],
+  "license": "MIT",
+  "author": "Unstatic Co Ltd",
+  "dependencies": {
+    "@babel/runtime": "^7.28.4"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "codegenConfig": {
+    "name": "CaretOverlaySpec",
+    "type": "components",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.caretoverlay"
+    },
+    "ios": {
+      "componentProvider": {
+        "CaretOverlayView": "CaretOverlayView"
+      }
+    }
+  }
+}
