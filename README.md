@@ -30,6 +30,9 @@ cd ios
 pod install
 ```
 
+With Swift Package Manager there are no pods to install. React Native links the
+package through its own `Package.swift` (tested with React Native 0.89.1).
+
 Rebuild the native application. A Metro reload or over-the-air JavaScript update
 cannot add the native view manager to an existing binary.
 
